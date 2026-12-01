@@ -113,6 +113,7 @@ extern int expdir_to_expnum(char *expdir);
 extern int flush( int argc, char *argv[], int retc, char *retv[] );
 extern int Rmdir(char *dirname, int rmParent);
 extern int Cpdir(char *fromdir, char *toDir);
+extern void jcurwin_setexp(char *estring, int oldexpnum );
 
 extern int part11System;
 extern int doingAutoJexp;
@@ -224,7 +225,6 @@ static int reset_exp0(int oldexpnum )
 {
   extern void finddatainfo();
 #ifdef VNMRJ
-  extern void jcurwin_setexp();
   char estring[MAXPATH] = "0";
 #endif 
   char exppath[MAXPATH];
@@ -290,8 +290,7 @@ int jexp(int argc, char *argv[], int retc, char *retv[])
   // char curmode;
   extern void finddatainfo();
 #ifdef VNMRJ
-  extern void jcurwin_setexp();
-  extern int jcurwin_jexp();
+  extern int jcurwin_jexp(int expnum, int oldexpnum );
 #endif 
 
 #ifdef CLOCKTIME
@@ -476,7 +475,7 @@ int jexp(int argc, char *argv[], int retc, char *retv[])
   Wsetgraphicsdisplay("");
 
 #ifdef VNMRJ
-  sprintf(exppath,"exp%s %s",estring,curexpdir);
+  sprintf(exppath,"exp%.8s %s",estring,curexpdir);
   writelineToVnmrJ("expn",exppath);
   update_imagefile(); 
 #endif 
@@ -723,7 +722,7 @@ int cexpCmd(int argc, char *argv[], int retc, char *retv[])
   }
   else
   {
-      Winfoprintf(msg);
+      Winfoprintf("%s",msg);
   }
   RETURN;
 
@@ -741,7 +740,7 @@ abortCexp:
      }
      RETURN;
   }
-  Werrprintf(msg);
+  Werrprintf("%s",msg);
   ABORT;
 }
 
@@ -758,7 +757,7 @@ static void remove_data(char *exppath)
 {
    char		path[MAXPATH];
    int		i;
-   extern void  removedatafiles();
+   extern void removedatafiles(int datano, char *curdir);
 
 
    D_getfilepath(D_USERFILE, path, exppath);
@@ -1012,7 +1011,7 @@ int delexp(int argc, char *argv[], int retc, char *retv[])
   }
   else
   {
-      Winfoprintf(msg);
+      Winfoprintf("%s",msg);
   }
   RETURN;
 
@@ -1029,7 +1028,7 @@ abortDelexp:
      }
      RETURN;
   }
-  Werrprintf(msg);
+  Werrprintf("%s",msg);
   ABORT;
 }
 
@@ -1089,6 +1088,8 @@ int downsizefid(int argc, char *argv[], int retc, char *retv[])
     double offset = -1.0;
     int fp;
 
+    (void) retc;
+    (void) retv;
     if(argc>1)
     {
        factor = atof(argv[1]);
@@ -1212,6 +1213,8 @@ int zerofillfid(int argc, char *argv[], int retc, char *retv[])
     double at;
     int curexpFid = 1;
 
+    (void) retc;
+    (void) retv;
     newnp=0;
     if(argc>1)
     {
@@ -1304,6 +1307,9 @@ int leftshiftfid(int argc, char *argv[], int retc, char *retv[])
    int curexpFid = 1;
    int lsFID;
 
+   (void) retc;
+   (void) retv;
+   filepath[0] = '\0';
    lsFID=0;
    if(argc>1)
    {
@@ -1396,7 +1402,10 @@ int scalefid(int argc, char *argv[], int retc, char *retv[])
    char   filepath[MAXPATH], procparpath[MAXPATH];
    double scaling;
    int curexpFid = 1;
-
+ 
+   (void) retc;
+   (void) retv;
+   filepath[0] = '\0';
    scaling=1.0;
    if(argc>1)
    {
@@ -1504,6 +1513,8 @@ int replacetraces(int argc, char *argv[], int retc, char *retv[])
     int    res,nb,nt,np, k, numTraces;
     char   filepath[MAXPATH], fdffile[MAXPATH];
     
+    (void) retc;
+    (void) retv;
     if(argc>1) {
 	strcpy(fdffile,argv[1]);
 	argc--;
@@ -3244,7 +3255,7 @@ int svs(int argc, char *argv[], int retc, char *retv[])
 
 	if (access( &final_path[ 0 ], F_OK ) == 0) {
 		if ( !Bnmr  && (argc < 3) ) {
-			Winfoprintf( &final_path[ 0 ] );	/* display the file */
+			Winfoprintf("%s", &final_path[ 0 ] );	/* display the file */
 			W_getInput(
 		    "File exists, overwrite (enter y or n <return>)? ", answer, 15
 			);

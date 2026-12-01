@@ -81,9 +81,6 @@ extern int      bgflag;
 #define MAX_TIME    7
 #define QUICK_SH    8
 
-extern double getval();
-extern double sign_add();
-
 static int com_len;
 static codeint com_str[64];
 static codeint quick_str[64];

@@ -134,6 +134,7 @@ extern int jsendParamMaxMin(int num, char *param, char *tree );
 |
 +----------------------------------------------------------------------------*/
 
+#ifndef VNMRJ
 int        textWindowVisable = 0; /* initally text window is visable. Not really */
 int   textIsOn = 1;
 int   grafIsOn = 1;
@@ -212,6 +213,7 @@ int flip(int argc, char *argv[], int retc, char *retv[])
     }
     RETURN;
 }
+#endif
  
 /*
    parType = 0 is no pars

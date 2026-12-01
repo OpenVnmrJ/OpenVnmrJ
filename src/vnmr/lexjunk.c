@@ -548,11 +548,6 @@ void autoRedisplay()
    char          *screenCommand;
    static int     recursive = 0;
    extern int     interuption;
-   extern int   textIsOn;
-   extern int   grafIsOn;
-   extern int   autotextIsOn;
-   extern int   autografIsOn;
-   int          tmpOn;
 
    if (!recursive)
    {  recursive = 1;
@@ -579,11 +574,7 @@ void autoRedisplay()
 			screenCommand,",'redisplay parameters')\n","autoRedisplay"
 	       );
 	       TPRINT1("autoRedisplay: text \"%s\"\n",screenCommand);
-               tmpOn = textIsOn;
-               if (!autotextIsOn)
-                  textIsOn = 0;
 	       execString(screenCommand);
-               textIsOn = tmpOn;
 	       release(screenCommand);
 	    }
 	    if (Wissun())  /* if text is separate from graphics */
@@ -603,15 +594,11 @@ void autoRedisplay()
 			screenCommand,"('redisplay parameters')\n","autoRedisplay"
 	             );
 		  TPRINT1("autoRedisplay: graphics \"%s\"\n",screenCommand);
-                  tmpOn = grafIsOn;
-                  if (!autografIsOn)
-                     grafIsOn = 0;
 #ifdef VNMRJ
                   setAutoRedisplayMode(1);
 #endif
 		  if(strstr(screenCommand,"asp")) aspFrame("redraw",0,0,0,0,0);
 		  else execString(screenCommand);
-                  grafIsOn = tmpOn;
 		  release(screenCommand);
 #ifdef VNMRJ
                   setAutoRedisplayMode(0);

@@ -121,10 +121,16 @@ extern const char *getRoot(int index);
 extern symbol **getTreeRoot(const char *n);
 extern symbol **getTreeRootByIndex(int index);
 extern int setTreeRootByIndex(int index, symbol *pp);
-extern symbol **selectVarTree(char *n);
+extern symbol **selectVarTree(const char *n);
 extern varInfo *RcreateVar(const char *n, symbol **pp, int type);
 extern varInfo *rfindVar(const char *n, symbol **pp);
 extern void copyVar(const char *n, varInfo *v, symbol **root);
+extern int isActive(varInfo *v);
+
+#else
+#ifdef SYMTAB_H
+extern symbol **selectVarTree(const char *n);
+#endif
 
 #endif
 

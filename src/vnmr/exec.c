@@ -71,7 +71,7 @@ extern int do_TYPEOF(pair *a, pair *b);
 
 extern int      isActive();
 extern int      listLength();
-extern int      valueOf();
+extern int valueOf(varInfo *v, int i, pair *p);
 extern int      execPError;
 extern node    *findMacro();
 extern node    *loadMacro();
@@ -115,7 +115,7 @@ static int execL( node *, varInfo **, char **, int *, int *, char * );
 static int editpar( char [], char *, int, int );
 static int is_print_safe_macro(char *);
 static double real_unit( char [], double );
-extern char *buildValue();
+extern char *buildValue(pair *p);
 extern void printRvals(FILE *f, int index, char *sep, int b, Rval *r);
 void checkarray(char *, short);
 int execR(node *n, pair *p, char *macroName);
@@ -342,7 +342,7 @@ int procRetv(int i, node *n, int retc, char *retv[], char *macroName)
             return(k);
         }
         else
-        {   char *name;
+        {   char *name = NULL;
             int   shouldFree;
 
             DPRINT1(3,"procRetv: ...item %d...\n",i);

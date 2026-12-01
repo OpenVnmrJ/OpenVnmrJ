@@ -104,7 +104,6 @@ extern void tossVars(symbol **pp);
 extern const char *goodGroupIndex(int group);
 extern void disposeStringRvals(Rval *r);
 extern void disposeRealRvals(Rval *r);
-extern symbol **selectVarTree(char *n);
 
 #ifdef VNMRJ
 static int vjcopyflag = -1;
