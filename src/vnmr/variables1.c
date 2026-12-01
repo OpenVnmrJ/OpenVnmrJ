@@ -239,7 +239,7 @@ symbol **getTreeRoot(const char *n)
 |
 +-----------------------------------------------------------------------------*/
 
-symbol **selectVarTree(char *n)
+symbol **selectVarTree(const char *n)
 {  if (*n == '$')/* for a local variable, return pointer to local tree */
       if (0 <= level)
 	 return(&(local[level]));

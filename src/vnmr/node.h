@@ -47,5 +47,6 @@ typedef struct _node node;
 
 extern node *newNode(int, fileInfo *);
 extern void addLeftSon(node *, node *);
+extern int listLength(node *n);
 
 #endif

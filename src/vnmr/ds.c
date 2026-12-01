@@ -45,7 +45,6 @@ extern int     start_from_ft;   /* set by ft if ds is to be executed */
 extern int     inRepaintMode;
 extern int showFlushDisp;
 extern float  *get_data_buf(int trace);
-extern int   grafIsOn;
 extern int  rel_data();
 extern int  rel_spec();
 extern int  cur_spec();
@@ -58,9 +57,9 @@ extern void popBackingStore();
 extern void releasevarlist();
 extern void refresh_graf();
 extern int selectpl(int argc, char *argv[], int retc, char *retv[]);
-extern void maxfloat(register float  *datapntr, register int npnt,
-                     register float  *max);
-extern void integ(register float  *fptr, register float  *tptr, register int npnt);
+extern void maxfloat(float  *datapntr, int npnt,
+                     float  *max);
+extern void integ(float  *fptr, float  *tptr, int npnt);
 extern int z_delete(double freq);
 extern int z_add(double freq);
 extern void set_sp_wp(double *spval, double *wpval, double swval,
@@ -74,8 +73,9 @@ extern void addi_dscale();
 extern void reset_dscale();
 
 /* argument lists need to be fixed */
-extern void set_turnoff_routine();
-extern void ds_phase_data();
+extern void set_turnoff_routine( PFV func);
+extern void ds_phase_data(int trace, float *in_ptr, float *out_ptr, int fp, int np,
+                   double l_phase, double r_phase);
 extern int get_drawVscale();
 extern void getSpwpInfo(double *spx, double *wpx, double *spy, double *wpy);
 extern void set_line_thickness(const char *thick);
@@ -884,7 +884,6 @@ static int m_newphase(int butnum, int x, int y, int moveflag)
   static int    last_ph;
   static double phase_cr;
   double delt,fine;
-  extern float vs_mult();
 
   if (butnum == 5)
   {
@@ -1294,6 +1293,7 @@ static void m_spwp(int butnum, int x, int y, int mask)
 	static double frqset;
 	static double vpsave=0;
 
+	(void) mask;
         if ( ! this_is_addi)
 	   P_getreal(CURRENT,"vp",cur_vp,1);
 
@@ -1518,7 +1518,6 @@ static int m_lvltlt(int butnum, int x, int y, int moveflag)
   int    dum;
   static int    dnp,last_ph;
   double fine;
-  extern float vs_mult();
 
   if (get_dis_setup() != 1)
     select_init(
@@ -1813,7 +1812,7 @@ int ds_mark(float *specptr, double cr_val, double del_val,
         num_entry = 1;
         if (!newfile && display_flag)
         {
-           register int c;
+           int c;
 
            mark_textfptr=fopen(&mark_textfname[ 0 ],"r");
            while ((c = getc(mark_textfptr)) != EOF)
@@ -2148,7 +2147,7 @@ void ds_sendVs()
 /************************/
 static void ds_multiply(int x, int y)
 /************************/
-{ extern float vs_mult();
+{
 
   Wgmode();
   if ((x<dfpnt)||(x>=dfpnt+dnpnt)) return;
@@ -2268,10 +2267,7 @@ static void turnoff_ds()
 /*****************/
 {
   char path[MAXPATHL];
-  int savegrafIsOn;
 
-  savegrafIsOn = grafIsOn;
-  grafIsOn = 0;
   Wgmode();
   lvltltflag = FALSE;
   this_is_inset = FALSE;
@@ -2307,7 +2303,6 @@ static void turnoff_ds()
     D_getparfilepath(CURRENT, path, addsubpath);
     P_save(TEMPORARY,path);
     }
-  grafIsOn = savegrafIsOn;
 }
 
 // do the following for side spectrum.
@@ -2451,7 +2446,7 @@ static void specdisp()
 /* blanks a region of ybars */
 /*******************************/
 static void clear_int_ybar(struct ybar *ybar_ptr, int n)
-{ register int i;
+{ int i;
 
   i = n;
   (ybar_ptr + n - 1)->mn = 1;
@@ -2476,7 +2471,6 @@ static void clear_int_ybar(struct ybar *ybar_ptr, int n)
 static void intdisp()
 /****************/
 {
-  extern struct ybar *outindex();
   struct ybar *out_ptr;
   double  vs1;
   double value;
@@ -2983,6 +2977,7 @@ Winfoprintf("##ds %d %d %s",argc,i,argv[i]);
        if ( ! strcmp(argv[argc-1], "redisplay parameters") || 
             ! strcmp(argv[1], "again") ||
             ! strcmp(argv[1], "redisplay") ) {
+	  if (start_from_ft == 0)
             redoMode = TRUE;
        }
        if (showPlotBox() && !isInset() && ! strcmp(argv[argc-1], "redisplay parameters")) {
@@ -3616,9 +3611,9 @@ static void b_addsub()
 static void combinespec(float *in1ptr, float *in2ptr, float *outptr)
 /**************************************/
 {
-  register float *tmp;
-  register int    i;
-  register float  mult;
+  float *tmp;
+  int    i;
+  float  mult;
   int             fpnt_spec2;
 
   DPRINT3("combine: sp= %g, spec1= %g, spec2= %g\n",sp,sp_spec1,sp_spec2);
@@ -3631,7 +3626,7 @@ static void combinespec(float *in1ptr, float *in2ptr, float *outptr)
        (*curindex!=spec1)+1,fpnt);
   mult = (vs * scale) / (SPEC3_VS * scl_spec2);
   if (addi_mode == MIN_MODE)
-  { register float mult2,temp1,temp2;
+  { float mult2,temp1,temp2;
 
     mult2 = vs_spec2 / SPEC3_VS;
     for (i=0; i<npnt; i++)

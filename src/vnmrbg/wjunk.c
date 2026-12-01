@@ -87,11 +87,9 @@ extern void p11_displayDataID(char* str);
 extern void g3d_graphicsUpdate(char* str);
 extern int  depthOfWindow();
 extern void initTerminal();
-extern void textOnTop();
 extern void whiteCanvas();
 extern int  sunGraphClear();
 extern int  GisXORmode();
-extern void graphicsOnTop();
 extern void showError(char *msg);
 extern void ring_bell();
 extern int  addStringToEnd(void **refToBase, char *string, char *id );
@@ -742,19 +740,15 @@ void
 Wexecgraphicsdisplay()
 {
     char tmp[ GDISPLAY + 4 ], *gdisplay;
-    extern int grafIsOn, autografIsOn, interuption, menuflag, menuon, buttons_active;
+    extern int interuption, menuflag, menuon, buttons_active;
     int tmpOn;
 
     gdisplay = newString(Wgetgraphicsdisplay(tmp,GDISPLAY + 4));
     if (*gdisplay && (strcmp(gdisplay,"") != 0) && isReexecCmd(gdisplay))
     {
       gdisplay = newCat(gdisplay,"('again','redisplay parameters')\n");
-      tmpOn = grafIsOn;
-      if (!autografIsOn)
-        grafIsOn = 0;
       if(strstr(gdisplay,"asp")) aspFrame("redraw",0,0,0,0,0);
       else execString( gdisplay );
-      grafIsOn = tmpOn;
       release( gdisplay );
       if (menuflag && !menuon && !buttons_active && !Bnmr)
       {
@@ -1443,6 +1437,7 @@ Wshow_text()
 
    if (!printOn)
    {
+#ifndef VNMRJ
     if (Wisgraphon())
     {	printf("\033[0#z");
 	Walpha(4);
@@ -1461,6 +1456,7 @@ Wshow_text()
     }
     else if (Wissun())
 	textOnTop();
+#endif
     active = 4;
    }
 }
@@ -1764,6 +1760,7 @@ void
 Wgmode()  /* tek grpahic mode */
 {
     graphicsOn = 1;
+#ifndef VNMRJ
     if (Wisgraphon()) 
     {	printf("\035");
     }
@@ -1782,6 +1779,7 @@ Wgmode()  /* tek grpahic mode */
     }
     else if (Wissun())
 	graphicsOnTop(); /* make sure child is on top */
+#endif
     active = 2;
     fflush(stdout); /* Send this out right away */
 }
@@ -2155,6 +2153,7 @@ void Wscrprintf(const char *format, ...)
     else
     {
        Wsettextdisplay("write");
+#ifndef VNMRJ
        if(Wisgraphon()) /* if we have graphon */
        {   if(active != 4)  /* if window 4 not active */
                printf("\033[4w"); /* make window active temporarily */
@@ -2184,6 +2183,7 @@ void Wscrprintf(const char *format, ...)
            vfprintf(stdout,format,vargs);
        }
        else
+#endif
            vfprintf(stdout,format,vargs);
     }
     va_end(vargs);

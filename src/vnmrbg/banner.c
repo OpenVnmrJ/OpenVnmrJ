@@ -31,7 +31,6 @@ extern int textWidth(char *str, int type);
 extern int colorindex(char *colorname, int *index);
 extern void Werrprintf(char *format, ...);
 extern void Wsetgraphicsdisplay(char *s);
-extern void graphicsOnTop();
 extern void Wturnoff_mouse();
 extern void Wturnoff_buttons();
 extern void popBackingStore();
@@ -48,20 +47,21 @@ static char spare[512];
 static int  scolor = 0;
 static int  slen = 0;
 
-int banner(argc, argv)
-int argc;
-char *argv[];
+int banner(int argc, char *argv[], int retc, char *retv[])
 {
         int  color_no, lines, text_len;
         int  pos_x, pos_y, i, yoffset, org_ch_width;
         int  maxLen, scale, ch_size, ch_height;
-        int  n, newBanner;
+        int  n;
 	double  xscale;
         char str[512];
         char outstr[512];
         char *tokptr, *strptr;
 	char *fontName;
 
+
+	(void) retc;
+	(void) retv;
 
         if (argc < 2)
         {
@@ -77,7 +77,6 @@ char *argv[];
 	Wturnoff_buttons();
 	Wturnoff_mouse();
 	Wsetgraphicsdisplay("banner");
-        newBanner = 0;
         text_len = strlen(argv[1]); 
         if (text_len < 1)
             RETURN;
@@ -87,14 +86,12 @@ char *argv[];
             if (slen < 1) {
                strcpy(spare, argv[1]);
                slen = text_len;
-               newBanner = 1;
             }
             else {
                color_no = scolor;
             }
         }
         else {
-            newBanner = 1;
             if (text_len > 500) {
                text_len = 500;
                strncpy(spare, argv[1], 500);
@@ -113,7 +110,6 @@ char *argv[];
 		      fontName = argv[i];
         }
         setdisplay();
-	graphicsOnTop();
         graf_clear();
         color(color_no);
 #ifdef VNMRJ

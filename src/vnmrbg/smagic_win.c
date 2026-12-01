@@ -312,6 +312,7 @@ smagicLoop()
     }
 }
 
+#ifdef XXX
 void
 graphicsOnTop()
 { }
@@ -319,6 +320,7 @@ graphicsOnTop()
 void
 textOnTop()
 { }
+#endif
 
 int 
 is_small_window()
