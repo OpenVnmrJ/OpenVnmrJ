@@ -61,18 +61,48 @@ fi
 if [ -f /etc/debian_version ]; then
    infile="/etc/apt/sources.list"
    outfile="/etc/apt/sources.ovj"
-   mv $infile $outfile
+   # A second run must not overwrite the saved sources with our own line.
+   movedList=0
+   if [[ ! -e $outfile ]]; then
+      mv $infile $outfile
+      movedList=1
+   fi
 #   grep "^deb" $outfile | awk '$2="file:'$repoPath'"' > $infile
-   echo "deb [ trusted=yes ] file:$repoPath /" > $infile
+   # copy:, not file:. With file:, apt reads the package index from the
+   # repository as its unprivileged _apt user, which can't reach a
+   # repository inside a home folder (0750 on Ubuntu 21.04 and later), so
+   # apt finds no packages. copy: has apt copy the files out as root first.
+   echo "deb [ trusted=yes ] copy:$repoPath /" > $infile
    # Ubuntu 24+ keeps its sources in sources.list.d (ubuntu.sources, and
    # cdrom.sources after an ISO install). Set them aside too: an installed
    # system has package lists for them, and apt would try to download
    # from them. installpkgs puts them back.
+   movedDir=0
    if [[ -d /etc/apt/sources.list.d ]] && [[ ! -e /etc/apt/sources.list.d.ovj ]]; then
       mv /etc/apt/sources.list.d /etc/apt/sources.list.d.ovj
       mkdir /etc/apt/sources.list.d
+      movedDir=1
    fi
-   apt-get update 2> /dev/null
+   # Stop here if apt can't read the repository: load.nmr would otherwise
+   # find no packages. The warnings apt prints on success are not shown.
+   errfile=$(mktemp)
+   if ! apt-get update 2> $errfile; then
+      grep -v "Download is performed unsandboxed" $errfile
+      rm -f $errfile
+      if [[ $movedList -eq 1 ]]; then
+         mv $outfile $infile
+      fi
+      if [[ $movedDir -eq 1 ]]; then
+         rmdir /etc/apt/sources.list.d && \
+            mv /etc/apt/sources.list.d.ovj /etc/apt/sources.list.d
+      fi
+      echo ""
+      echo "apt could not read the OpenVnmrJ repository $repoPath"
+      echo "The apt sources have been put back. Do not run load.nmr yet."
+      echo "When this system is back online, run 'sudo apt-get update'."
+      exit 1
+   fi
+   rm -f $errfile
 else
    rm -f /etc/yum.repos.d/openvnmrj.repo
    if ! hash createrepo 2> /dev/null; then

@@ -755,7 +755,7 @@ else
   fi
   if [[ $ovjRepo -eq 1 ]]; then
      repoPath=$(head -n 1 /etc/apt/sources.list | awk '{print $5}')
-     repoPath=${repoPath:5}
+     repoPath=${repoPath#*:}    # copy:/path (or file:/path from an older ovjUseRepo)
      fontList=$(cd $repoPath && ls -1 fonts-* | tr "_" " " | awk '{print $1}' )
   else
      fontList=$(apt-cache search -n "^fonts-*" | awk '{print $1}' |
