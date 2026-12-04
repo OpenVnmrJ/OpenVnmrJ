@@ -841,7 +841,9 @@ else
      rm -rf $repoPath/dnld $repoPath/partial $repoPath/lock
      apt-get -y install dpkg-dev &>> $logfile
      cd $repoPath
-     dpkg-scanpackages . /dev/null | gzip -c9 > Packages.gz
+     # No override file, so dpkg-scanpackages warns about every package.
+     # The warnings are harmless; keep them in the log, off the screen.
+     dpkg-scanpackages . /dev/null 2>> $logfile | gzip -c9 > Packages.gz
      echo "Ubuntu package download complete"
   else
      echo "dash dash/sh boolean false" | debconf-set-selections &>> $logfile
