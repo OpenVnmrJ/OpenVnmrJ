@@ -63,7 +63,7 @@ public:
     const char *name(void) {
         return ("Line");
     }
-    ReactionType create(short x, short y, short action = (ReactionType)NULL);
+    ReactionType create(short x, short y, short action = 0);
     //ReactionType create_done(short x, short y, short action = (ReactionType)NULL);
     ReactionType resize(short x, short y) {
         return create(x, y);
