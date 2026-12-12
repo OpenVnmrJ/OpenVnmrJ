@@ -649,6 +649,17 @@ if (opensource=="true"):
     if (gplsource=="true"):
         vnmrBgCppEnv.Append(CPPDEFINES = 'VNMR_GPL')
 
+# glibc provides fts directly; musl requires the separate libfts library.
+vnmrBgLibs = ['dl']
+if platform.startswith("linux") and not any(GetOption(option) for option in ("clean", "help", "no_exec")):
+    ftsConfig = vnmrBgCEnv.Clone(LIBS=vnmrBgLibs).Configure()
+    ftsAvailable = ftsConfig.CheckLibWithHeader(
+        [None, 'fts'], 'fts.h', 'C', call='fts_open(0, FTS_PHYSICAL, 0);')
+    vnmrBgLibs = ftsConfig.Finish()['LIBS']
+    if not ftsAvailable:
+        print("Vnmrbg requires fts.h and fts_open. Install the libfts development package if libc does not provide them.")
+        Exit(1)
+
 # copy and process the magic.lex.c file
 # srcFile    = os.path.join(lexSrcCPath, 'magic.lex.c')
 # targetFile = os.path.join(cwd, 'magic.lex.c.orig')
@@ -803,21 +814,21 @@ if (opensource=="false"):
                                                 magicAllObjs],
                                    LINKFLAGS = linkflags2,
                                    LIBPATH   = [cwd],
-                                   LIBS      = ['dl'])
+                                   LIBS      = vnmrBgLibs)
 elif (gplsource=="true"):
        vnmrbgBuild = vnmrBgCppEnv.Program(target    = vnmrbgTarget,
                                    source    = [unmrAllObjs,
                                                 magicAllObjs],
                                    LINKFLAGS = linkflags2,
                                    LIBPATH   = [cwd],
-                                   LIBS      = ['gsl','gslcblas','dl'])
+                                   LIBS      = ['gsl', 'gslcblas'] + vnmrBgLibs)
 else:
        vnmrbgBuild = vnmrBgCppEnv.Program(target    = vnmrbgTarget,
                                    source    = [unmrAllObjs,
                                                 magicAllObjs],
                                    LINKFLAGS = linkflags2,
                                    LIBPATH   = [cwd],
-                                   LIBS      = ['dl'])
+                                   LIBS      = vnmrBgLibs)
 
 # define with absolute path where built files will be copied
 vnmrBinInstallPath = os.path.join(cwd, os.pardir, os.pardir, os.pardir, 'vnmr', 'bin')
