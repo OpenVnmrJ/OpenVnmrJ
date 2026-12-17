@@ -659,7 +659,7 @@ public class WUtil
      */
     public static boolean isRightMouseClick(MouseEvent e)
     {
-        return ((e.getModifiersEx() & InputEvent.getMaskForButton(3)) != 0);
+        return SwingUtilities.isRightMouseButton(e);
     }
 
     /**
@@ -667,7 +667,7 @@ public class WUtil
      */
     public static boolean isLeftMouseClick(MouseEvent e)
     {
-        return ((e.getModifiersEx() & InputEvent.getMaskForButton(1)) != 0);
+        return SwingUtilities.isLeftMouseButton(e);
     }
 
     public static void setCurrentAdmin(String name)

@@ -106,8 +106,7 @@ public class VSpinner extends JSpinner implements VObjIF, VEditIF,
         addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if ((modifier & (1 << 4)) != 0 && inEditMode) {
+                if (SwingUtilities.isLeftMouseButton(evt) && inEditMode) {
                     if (clicks >= 2) {
                         ParamEditUtil.setEditObj(m_spinner);
                     }

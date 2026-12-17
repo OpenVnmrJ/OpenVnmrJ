@@ -100,11 +100,10 @@ public class ParamPanel extends JPanel
 	        }
 			public void mouseClicked(MouseEvent evt) {
 				int clicks = evt.getClickCount();
-				int modifier = evt.getModifiersEx();
                 ParamEditUtil.clickInPanel(evt);
-				if ((modifier & InputEvent.getMaskForButton(3)) != 0) {
+				if (SwingUtilities.isRightMouseButton(evt)) {
 					ParamEditUtil.menuAction(evt);
-				} else if ((modifier & (1 << 4)) != 0) {
+				} else if (SwingUtilities.isLeftMouseButton(evt)) {
 					if (clicks >= 2) {
 						ParamEditUtil.setEditObj(ParamPanel.this);
 					}

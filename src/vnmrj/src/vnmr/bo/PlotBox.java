@@ -3981,7 +3981,7 @@ public class PlotBox extends JPanel implements Printable {
             }
         }
         public void mouseReleased(MouseEvent event) {
-            if ((event.getModifiersEx() & MouseEvent.getMaskForButton(1)) != 0 ||
+            if (SwingUtilities.isLeftMouseButton(event) ||
                     event.getModifiersEx() == 0) {
                 PlotBox.this._zoom(event.getX(), event.getY());
             }

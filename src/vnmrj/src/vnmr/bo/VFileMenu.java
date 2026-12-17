@@ -166,8 +166,7 @@ public class VFileMenu extends JComboBox
             public void mouseClicked(MouseEvent evt) {
                 if(inEditMode) {
                    int clicks = evt.getClickCount();
-                   int modifier = evt.getModifiersEx();
-                   if ((modifier & (1 << 4)) != 0) {
+                   if (SwingUtilities.isLeftMouseButton(evt)) {
                       if (clicks >= 2) {
                         Component comp = (Component)evt.getSource();
                         if (!(comp instanceof VObjIF))

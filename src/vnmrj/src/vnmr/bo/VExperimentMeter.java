@@ -103,10 +103,9 @@ public class VExperimentMeter extends JPanel
         ml = new MouseAdapter() {
         public void mouseClicked(MouseEvent evt) {
             int clicks = evt.getClickCount();
-            int modifier = evt.getModifiersEx();
-            if((modifier & InputEvent.getMaskForButton(3)) !=0)
+            if(SwingUtilities.isRightMouseButton(evt))
             menuAction(evt);
-            else if(inEditMode && ((modifier & (1 << 4)) != 0 && clicks >= 2))
+            else if(inEditMode && (SwingUtilities.isLeftMouseButton(evt) && clicks >= 2))
             ParamEditUtil.setEditObj((VObjIF) evt.getSource());
             }
         };

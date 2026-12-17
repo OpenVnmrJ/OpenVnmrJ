@@ -127,10 +127,9 @@ public class VMessageBox extends JPanel
                     m_window = new MessageWindow(m_table);
                 }
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if ((modifier & InputEvent.getMaskForButton(3)) != 0) {
+                if (SwingUtilities.isRightMouseButton(evt)) {
                     m_window.menuAction(evt);
-                } else if ((modifier & (1 << 4)) != 0) {
+                } else if (SwingUtilities.isLeftMouseButton(evt)) {
                     if (clicks >= 2)
                         ParamEditUtil.setEditObj(vobj);
                 }
@@ -145,9 +144,7 @@ public class VMessageBox extends JPanel
                 }
                 Object obj = evt.getSource();
                 if (obj instanceof MessageButton) {
-                    int modifiers = evt.getModifiersEx();
-                    int onMask = InputEvent.getMaskForButton(1);
-                    if ((modifiers & onMask) != 0) {
+                    if (SwingUtilities.isLeftMouseButton(evt)) {
                         MessageButton button = (MessageButton)obj;
                         int x = evt.getX();
                         int y = evt.getY();
@@ -997,8 +994,7 @@ public class VMessageBox extends JPanel
             menu=new SubMenu();
             ma=new MouseAdapter() {
                 public void mouseClicked(MouseEvent evt) {
-                    int modifier = evt.getModifiersEx();
-                    if((modifier & InputEvent.getMaskForButton(3)) !=0)
+                    if(SwingUtilities.isRightMouseButton(evt))
                         menuAction(evt);
                 }
             };

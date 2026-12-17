@@ -1957,8 +1957,7 @@ public class ProtocolBuilder extends Template
         public void mouseClicked(MouseEvent e) {
             Messages.postDebug("SQMouse", "Mouse clicked in tree");/*TMP*/
             int clicks = e.getClickCount();
-            int modifier = e.getModifiersEx();
-            if ((modifier & InputEvent.getMaskForButton(1)) != 0){
+            if (SwingUtilities.isLeftMouseButton(e)){
                 if (clicks == 2){
                     TreePath path=getElementPath(e.getX(), e.getY());
                     Messages.postDebug("SQMouse", "Path=" + path);/*TMP*/

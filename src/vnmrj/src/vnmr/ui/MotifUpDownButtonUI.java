@@ -337,11 +337,9 @@ public class MotifUpDownButtonUI extends UpDownButtonUI
 
     private int getButtonNumber(MouseEvent e) {
 	int n = 0;
-	int bits = e.getModifiersEx();
-	//System.out.println("Button mask = " + bits);/*CMP*/
-	if ((bits & InputEvent.getMaskForButton(3)) != 0) { n = 3; }
-	if ((bits & InputEvent.getMaskForButton(2)) != 0) { n = 2; }
-	if ((bits & InputEvent.getMaskForButton(1)) != 0) { n = 1; }
+	if (SwingUtilities.isRightMouseButton(e)) { n = 3; }
+	if (SwingUtilities.isMiddleMouseButton(e)) { n = 2; }
+	if (SwingUtilities.isLeftMouseButton(e)) { n = 1; }
 	return n;
     }
 

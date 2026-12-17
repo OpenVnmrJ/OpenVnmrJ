@@ -200,10 +200,9 @@ public class VStatusChart extends JPanel
         ml = new MouseAdapter() {
             public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if((modifier & InputEvent.getMaskForButton(3)) !=0)
+                if(SwingUtilities.isRightMouseButton(evt))
                     menuAction(evt);
-                else if ((modifier & InputEvent.getMaskForButton(1)) != 0 && clicks >= 2)
+                else if (SwingUtilities.isLeftMouseButton(evt) && clicks >= 2)
                     ParamEditUtil.setEditObj((VObjIF) evt.getSource());
             }
         };

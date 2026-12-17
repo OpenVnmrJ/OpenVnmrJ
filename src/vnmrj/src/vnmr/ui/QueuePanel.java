@@ -122,7 +122,6 @@ public class QueuePanel extends JPanel
         menu=new SubMenu();
         ma = new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
-                int modifier = e.getModifiersEx();
                 VElement sel = null;
                 int x = e.getX();
                 int y = e.getY();
@@ -130,7 +129,7 @@ public class QueuePanel extends JPanel
                 if (path != null) {
                     sel=(VElement)path.getLastPathComponent();
                 }
-                if ((modifier & InputEvent.getMaskForButton(1)) != 0) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
                     // Left click -- selection may need modification
                     // TODO: Check for shift/ctl
                     if (sel != null) {
@@ -148,7 +147,7 @@ public class QueuePanel extends JPanel
                             }
                         }
                     }
-                } else if ((modifier & InputEvent.getMaskForButton(3)) != 0) {
+                } else if (SwingUtilities.isRightMouseButton(e)) {
                     // Deal with right clicks
                     TreePath[] paths = jtree.getSelectionPaths();
                     String nodeIds = getNodeIds(paths);

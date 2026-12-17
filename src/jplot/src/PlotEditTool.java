@@ -564,7 +564,7 @@ class PlotEditTool extends JPanel implements  ActionListener, PlotDefines, PlotO
 					win_mode = MSQUARE;
 					break;
 			    case IMOVE:
-					if ((pmode & (1 << 4)) == 0) // not button 1
+					if (!SwingUtilities.isLeftMouseButton(evt)) // not button 1
 					{
 			    		    clearActions();
 			    		    return;

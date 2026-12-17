@@ -1621,9 +1621,8 @@ public class VAnnotatePanel extends JPanel implements VObjDef,
         else {
             if (cursor != Cursor.DEFAULT_CURSOR) {
                int oldCursor = cursor;
-               int md = e.getModifiersEx();
                boolean forward = true;
-               if ((md & InputEvent.getMaskForButton(3)) != 0)
+               if (SwingUtilities.isRightMouseButton(e))
                    forward = false;
                VAnnotateBox box = (VAnnotateBox) editVObj;
                box.showNextGrp(forward);
@@ -1958,8 +1957,7 @@ public class VAnnotatePanel extends JPanel implements VObjDef,
             addMouseListener(new MouseAdapter() {
                public void mouseClicked(MouseEvent evt) {
                    int clicks = evt.getClickCount();
-                   int modifier = evt.getModifiersEx();
-                   if ((modifier & (1 << 4)) != 0) {
+                   if (SwingUtilities.isLeftMouseButton(evt)) {
                       if (clicks >= 2)
                           informControl();
                    }

@@ -741,9 +741,9 @@ public class ExpPanel extends JPanel
         if ((modify & InputEvent.CTRL_DOWN_MASK) != 0) // Control key pressed
         {    return; }
         else {
-             if ((modify & InputEvent.BUTTON3_DOWN_MASK) != 0) // button 3
+             if (SwingUtilities.isRightMouseButton(ev)) // button 3
                 but = 2;
-             else if ((modify & InputEvent.BUTTON2_DOWN_MASK) != 0)
+             else if (SwingUtilities.isMiddleMouseButton(ev))
                 but = 1;
         }
         bx = ev.getX() - xGap;
