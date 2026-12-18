@@ -1326,7 +1326,7 @@ public class RQBuilder extends Template
         public void mouseClicked(MouseEvent e) {
             int clicks = e.getClickCount();
             int modifier = e.getModifiersEx();
-	    if ((modifier & InputEvent.getMaskForButton(1)) != 0){
+	    if (SwingUtilities.isLeftMouseButton(e)){
             if (clicks >= 2){
 		Point p = new Point(e.getX(), e.getY());
 		int row = rowAtPoint(p);

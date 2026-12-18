@@ -76,8 +76,7 @@ public class VTrayColor extends JComponent implements VObjIF, VObjDef,
 	ml = new MouseAdapter() {
               public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if ((modifier & (1 << 4)) != 0) {
+                if (SwingUtilities.isLeftMouseButton(evt)) {
                     if (clicks >= 2) {
                         ParamEditUtil.setEditObj((VObjIF) evt.getSource());
                     }

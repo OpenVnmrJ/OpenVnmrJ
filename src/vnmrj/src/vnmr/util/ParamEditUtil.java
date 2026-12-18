@@ -387,14 +387,13 @@ public final class ParamEditUtil implements VObjDef,EditListenerIF {
 
                public void mouseClicked(MouseEvent evt) {
                     int clicks = evt.getClickCount();
-                    int modifier = evt.getModifiersEx();
                     clickInPanel(evt);
 
-                    if((modifier & InputEvent.getMaskForButton(3)) !=0){
+                    if(SwingUtilities.isRightMouseButton(evt)){
                         menuAction(evt);
                     }
                     else if (clicks >= 2) {
-                        if ((modifier & (1 << 4)) != 0) {
+                        if (SwingUtilities.isLeftMouseButton(evt)) {
                             selectNextVobj(evt);
                         }
                     }
@@ -781,7 +780,7 @@ public final class ParamEditUtil implements VObjDef,EditListenerIF {
             return;
 
         MouseEvent ne = new MouseEvent(obj, MouseEvent.MOUSE_CLICKED,
-                0, e.getModifiersEx(), 1, 1, 2, false);
+                0, e.getModifiersEx(), 1, 1, 2, false, MouseEvent.BUTTON1);
         for (int k = 0; k < +mls.length; k++) {
             MouseListener ms = (MouseListener) mls[k];
             if (ms != null) {

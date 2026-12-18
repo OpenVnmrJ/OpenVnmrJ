@@ -82,8 +82,7 @@ implements VObjIF, VEditIF, StatusListenerIF, VObjDef,
         mlEditor = new MouseAdapter() {
               public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if ((modifier & (1 << 4)) != 0) {
+                if (SwingUtilities.isLeftMouseButton(evt)) {
                     if (clicks >= 2) {
                         if (!m_bParameter)
                             ParamEditUtil.setEditObj((VObjIF) evt.getSource());

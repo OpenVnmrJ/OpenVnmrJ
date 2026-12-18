@@ -181,12 +181,11 @@ public class VGroup extends JPanel
 	        }
             public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
                 ParamEditUtil.clickInPanel(evt);
-                if((modifier & InputEvent.getMaskForButton(3)) !=0){
+                if(SwingUtilities.isRightMouseButton(evt)){
                     ParamEditUtil.menuAction(evt);
                 }
-                else if ((modifier & (1 << 4)) != 0) {
+                else if (SwingUtilities.isLeftMouseButton(evt)) {
                     if (inEditMode && clicks >= 1) {
                         if (m_nPanels >= 1 && strPanel != null && !strPanel.equals(""))
                             showPanel(evt.getPoint());

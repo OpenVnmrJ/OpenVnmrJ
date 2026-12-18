@@ -100,8 +100,7 @@ public class VObj extends JPanel
         editML = new MouseAdapter() {
             public void mouseClicked(MouseEvent evt) {
                 int clicks = evt.getClickCount();
-                int modifier = evt.getModifiersEx();
-                if ((modifier & (1 << 4)) != 0 && clicks == 2) {
+                if (SwingUtilities.isLeftMouseButton(evt) && clicks == 2) {
                     ParamEditUtil.setEditObj(myself);
                 }
             }
