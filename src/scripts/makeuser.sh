@@ -242,11 +242,21 @@ setDeskTop() {
    if [[ $as_root = "y" ]]; then
       chown "$name_add":"$nmr_group" Desktop/$1
    fi
-   if [[ -d ./.local/share/applications ]]; then
-      cp "$vnmrsystem"/user_templates/$1 .local/share/applications/.
-      if [[ $as_root = "y" ]]; then
-         chown "$name_add":"$nmr_group" .local/share/applications/$1
+#  GNOME matches a running window to its launcher (StartupWMClass) only
+#  for launchers in ~/.local/share/applications or /usr/share/applications,
+#  not ~/Desktop, so install them there too. A new account doesn't have
+#  the folder until its first desktop login, so create it as GNOME would.
+   for dir in .local .local/share .local/share/applications; do
+      if [[ ! -d $dir ]]; then
+         mkdir -m 700 $dir
+         if [[ $as_root = "y" ]]; then
+            chown "$name_add":"$nmr_group" $dir
+         fi
       fi
+   done
+   cp "$vnmrsystem"/user_templates/$1 .local/share/applications/.
+   if [[ $as_root = "y" ]]; then
+      chown "$name_add":"$nmr_group" .local/share/applications/$1
    fi
 }
 
