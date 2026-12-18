@@ -241,7 +241,7 @@ public class JTreeTable extends JTable {
 				   me.getWhen(), me.getModifiersEx(),
 				   me.getX() - getCellRect(0, counter, true).x,
 				   me.getY(), me.getClickCount(),
-                                   me.isPopupTrigger());
+                                   me.isPopupTrigger(), me.getButton());
 			tree.dispatchEvent(newME);
 			break;
 		    }
