@@ -14,7 +14,7 @@
 //#include <string.h>
 
 char *emalloc(unsigned int n);
-void ddl_yyerror(char *s);
+void ddl_yyerror(const char *s);
 int ddl_yylex();
 int ddl_yyparse();
 double Pow(double x, double y);

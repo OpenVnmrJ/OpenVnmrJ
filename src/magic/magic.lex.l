@@ -22,6 +22,7 @@
 |               eventually released).
 |
 +---------------------------------------------------------------------------*/
+%option array noinput nounput interactive
 %{
 #undef input
 #undef unput
@@ -33,6 +34,33 @@
 
 extern int input(void);
 extern void unput(int);
+
+#ifdef FLEX_SCANNER
+/*
+ * VNMR owns the input stream.  A rule can read characters directly
+ * (quoted strings and comments), or the parser can switch macros
+ * before the next token.  Read one character at a time and return
+ * any lookahead to VNMR in reverse order before running the rule.
+ */
+static int lexHistory[YYLMAX];
+static size_t lexRead;
+
+#define YY_INPUT(buf, result, max_size) do { \
+    int ch = input(); \
+    lexHistory[lexRead++ % YYLMAX] = ch; \
+    (buf)[0] = ch; \
+    (result) = 1; \
+} while (0)
+
+#define YY_USER_ACTION do { \
+    if (lexRead > (size_t)yyleng) { \
+        while (lexRead > (size_t)yyleng) \
+            unput(lexHistory[--lexRead % YYLMAX]); \
+        yyrestart(yyin); \
+    } \
+    lexRead = 0; \
+} while (0);
+#endif
 
 #ifdef LINUX
 #ifndef YYLMAX
@@ -237,13 +265,14 @@ WHILE|while                     { LPRINT1("lex: got \"%s\", WHILE\n",yytext);
 				  LPRINT1("lex: got \"%s\", UNIT\n",yytext);
 				  returnToken(UNIT);
 				}
-\'                              { int c,notDone,slashed;
+\'                              { int notDone,slashed;
+                                  unsigned int c;
 
 				  slashed = 0;
 				  notDone = 1;
 				  while (notDone)
 				  {  c = input();
-				     if ((c < ' ') && (c != '\t') && (c != '\n'))
+				     if ((c < ' ') && (c != '\t') && (c != '\n') && (c != '\r'))
 				     {  yyleng    = 1;
 					yytext[0] = '\n';
 					yytext[1] = '\0';
@@ -309,13 +338,14 @@ WHILE|while                     { LPRINT1("lex: got \"%s\", WHILE\n",yytext);
 				  LPRINT1("lex: got \"%s\", STRING\n",yytext);
 				  returnToken(STRING);
 				}
-\`                              { int c,notDone,slashed;
+\`                              { int notDone,slashed;
+                                  unsigned int c;
 
 				  slashed = 0;
 				  notDone = 1;
 				  while (notDone)
 				  {  c = input();
-				     if ((c < ' ') && (c != '\t') && (c != '\n'))
+				     if ((c < ' ') && (c != '\t') && (c != '\n') && (c != '\r'))
 				     {  yyleng    = 1;
 					yytext[0] = '\n';
 					yytext[1] = '\0';
