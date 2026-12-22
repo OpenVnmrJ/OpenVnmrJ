@@ -17,6 +17,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include <ctype.h>
+#include <limits.h>
 
 #include "errLogLib.h"
 #include "hostAcqStructs.h"
@@ -31,7 +32,7 @@ static char *getTimeStr(int time, char *timestr,int maxsize);
 static char *getTimeDif(int time, char *timestr);
 void initConsoleStatus();
 
-#define EXP_STATUS_NAME "/vnmr/acqqueue/ExpStatus"
+#define EXP_STATUS_NAME "/acqqueue/ExpStatus"
 
 /*************************************************************
 *  Some programs to work with Time Stamps
@@ -86,15 +87,26 @@ cmpTimeStamp( TIMESTAMP *ts1, TIMESTAMP *ts2 )
 int initExpStatus(int clean)   /* zero out Exp Status */
 {
 
+  const char *root = getenv("vnmrsystem");
+  char path[PATH_MAX];
+  int len;
+
+  if (root == NULL || *root == '\0')
+    root = "/vnmr";
+
+  len = snprintf(path, sizeof(path), "%s%s", root, EXP_STATUS_NAME);
+  if (len < 0 || len >= (int)sizeof(path))
+    return -1;
+
   if (clean)
   {
      struct stat buf;
      /* If the file already exists and is the right size, don't zero it out */
-     if ( ! stat(EXP_STATUS_NAME, &buf) && (buf.st_size == sizeof(EXP_STATUS_STRUCT)) )
+     if ( ! stat(path, &buf) && (buf.st_size == sizeof(EXP_STATUS_STRUCT)) )
         clean = 0;
   }
 
-  ExpStatusObj = shrmCreate(EXP_STATUS_NAME,SHR_EXP_STATUS_KEY, 
+  ExpStatusObj = shrmCreate(path,SHR_EXP_STATUS_KEY,
 			      sizeof(EXP_STATUS_STRUCT));
   if (ExpStatusObj == NULL)
   {
